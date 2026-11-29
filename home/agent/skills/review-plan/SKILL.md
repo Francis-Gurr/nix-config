@@ -20,6 +20,7 @@ Start a `general-purpose` subagent with a fresh context window, giving it every 
 - Are the steps executable in the order given, and does each one state a checkable outcome?
 - Do any steps contradict each other?
 - What does the plan assume without saying?
+- Does a step fix a hardware or vendor-UI setting no one has seen, such as a BIOS menu? Restate it as a goal with its condition and fallback ("update the BIOS only if a release fixes a fault here").
 - Would each done-when line catch a failure, or is it look-and-see?
 - In a Nix repo: do the plan's snippets build? Apply them in a `git worktree` under a temp dir (`git add` new files, or the flake cannot see them), build every flake output they touch, and run the repo's hooks (nixfmt, statix, deadnix); then remove the worktree.
 

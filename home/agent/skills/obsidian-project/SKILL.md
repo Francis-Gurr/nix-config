@@ -41,7 +41,7 @@ A workstream needs at least three tasks. Promote between tiers when asked, or wh
 
 Keep `status` current on the task and its workstream; the derived tables and the Board read from it. What to pick up next is whatever is `in-progress`; why you stopped goes in that note's `## Notes`. Set `blocked` as soon as work stalls on someone else.
 
-**Done means pushed.** A ticked step or a `done` status asserts the work is committed and on the remote. Commit and push first, then tick and change the status. Where the work is finished but unpushed, say so and leave both alone. The full path to done is in the `implement` skill.
+**Done means pushed.** A ticked step or a `done` status asserts the work is committed and on the remote. Commit and push first, then tick and change the status. Where the work is finished but unpushed, say so and leave both alone. A hands-on task that changes no repo is done once its results are recorded in the vault. The full path to done is in the `implement` skill.
 
 Record anything learned that contradicts the plan in `## Notes`, rather than quietly correcting it.
 

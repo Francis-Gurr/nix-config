@@ -7,6 +7,8 @@ Implement one vault task. Call the Skill tool with "obsidian-project" to resolve
 
 A task is **done** only when it is reviewed, fixed, committed and pushed. Work these stages in order; each ends where the next begins. The task's **Done when**, like any done-when in a brief, bounds stage 1 only: stages 2 to 6 always run.
 
+**Hands-on tasks**, where the user does the work on hardware or in a UI and no repo changes, run stage 1 as a guide, then stages 3 and 6; the stages that review, test or commit code have nothing to act on. Before the first command on another machine, offer SSH into it (a password, `sshd` started, its address), so you run the commands and read their output yourself. Otherwise guide one command at a time, and record each result in the task's `## Notes` before giving the next.
+
 1. **Build.** Work the `## Steps` in order, calling the Skill tool with "tdd" at the seams named by the task's **Done when** and its workstream's **Testing**. Where a task has no behaviour to test first (tooling, config), say so in the stage 3 hand-over. Run typechecking and single test files regularly, and the full suite once at the end.
 2. **Agent review.** Call the Skill tool with "code-review". Fix every hard violation and every Spec finding; settle each judgement call by fixing it or noting why not. Done when the fixes are in and the full suite passes.
 3. **Human review and QA.** Hand the work to the user: what changed, how to test it, and which review findings you left and why. Wait for their findings.
