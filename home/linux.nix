@@ -27,6 +27,33 @@ let
     repeating = true;
   };
 
+  # One key both opens and closes the qmk_userspace layout, so it is quick to glance at.
+  toggleKeyboardLayout = pkgs.writeShellScript "toggle-keyboard-layout" ''
+    svg=${config.home.homeDirectory}/dev/qmk_userspace/svg
+    pkill -f "imv.*$svg" && exit
+
+    plugged() {
+      for device in /sys/bus/usb/devices/*; do
+        [ "$(cat "$device/idVendor" 2>/dev/null):$(cat "$device/idProduct" 2>/dev/null)" = "$1" ] && return 0
+      done
+      return 1
+    }
+    # The Unicorne draws the shared layout without the Redox's extras, so it wins unless only the Redox is plugged in.
+    board=unicorne
+    if plugged 4d44:5244 && ! plugged 4273:7563; then
+      board=redox
+    fi
+
+    file=$svg/$board.svg
+    # imv shows a blank window rather than failing when the file is missing.
+    if [ ! -e "$file" ]; then
+      exec notify-send "Keyboard layout" "No $board.svg in $svg: pull qmk_userspace or run scripts/draw-layout.sh."
+    fi
+    # Size the window to the drawing so it shows at full size.
+    read -r width height < <(grep -o -m1 '<svg width="[0-9]*" height="[0-9]*"' "$file" | grep -o '[0-9]\+' | tr '\n' ' ')
+    exec imv -w keyboard-layout -W "$width" -H "$height" -b ffffff "$file"
+  '';
+
   workspaceBinds = lib.concatMap (
     workspace:
     let
@@ -218,9 +245,25 @@ in
           scale = "auto";
         }
       ];
+      # An overlay, not a window: floats at the bottom centre of every workspace and leaves focus where it was.
+      window_rule = [
+        {
+          name = "keyboard-layout-overlay";
+          match.title = "^keyboard-layout$";
+          float = true;
+          move = "(monitor_w-window_w)/2 monitor_h-window_h";
+          pin = true;
+          no_initial_focus = true;
+          no_focus = true;
+          border_size = 0;
+          no_shadow = true;
+          no_anim = true;
+        }
+      ];
       bind = [
         (bind "SUPER + RETURN" "hl.dsp.exec_cmd(\"kitty\")")
         (bind "SUPER + D" "hl.dsp.exec_cmd(\"hyprlauncher\")")
+        (bind "SUPER + K" "hl.dsp.exec_cmd(\"${toggleKeyboardLayout}\")")
 
         (bind "SUPER + Q" "hl.dsp.window.close()")
         # Closes apps gracefully first; UWSM ends the session once Hyprland exits.
