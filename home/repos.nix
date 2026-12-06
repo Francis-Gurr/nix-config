@@ -10,6 +10,8 @@
     settings = {
       "dev/nix-config".checkout = "git clone git@github.com:Francis-Gurr/nix-config.git";
       "dev/homeserver-ansible".checkout = "git clone git@github.com:Francis-Gurr/homeserver-ansible.git";
+      "dev/qmk_userspace".checkout =
+        "git clone --recurse-submodules git@github.com:Francis-Gurr/qmk_userspace.git";
     };
   };
 

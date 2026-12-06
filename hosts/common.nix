@@ -101,6 +101,8 @@
 
   # Set explicitly because programs.steam is the only other definition.
   hardware.graphics.enable = true;
+  # udev rules so I can flash keyboards without sudo; the QMK tools live in qmk_userspace's devShell.
+  hardware.keyboard.qmk.enable = true;
 
   sops = {
     defaultSopsFile = ../secrets.yaml;
