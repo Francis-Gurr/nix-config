@@ -72,6 +72,29 @@ in
     }
   ];
 
+  # With no display attached the GPU runtime-suspends and misses the monitor's hotplug, so switching the KVM back shows no signal.
+  # Upstream treats this as by design and suggests waking the GPU from userspace (drm/amd#6275, #6180):
+  # https://gitlab.freedesktop.org/drm/amd/-/work_items/6275
+  # https://gitlab.freedesktop.org/drm/amd/-/work_items/6180
+  # The KVM's USB hub reappears as it switches back, so wake the GPU then and re-probe its outputs.
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="05e3", ATTR{idProduct}=="0610", TAG+="systemd", ENV{SYSTEMD_WANTS}+="kvm-wake-gpu.service"
+  '';
+  systemd.services.kvm-wake-gpu = {
+    description = "Wake the GPU to detect the monitor after a KVM switch";
+    serviceConfig.Type = "oneshot";
+    script = ''
+      gpus=(/sys/class/drm/card[0-9]/device)
+      trap 'for gpu in "''${gpus[@]}"; do echo auto > "$gpu/power/control"; done' EXIT
+      for gpu in "''${gpus[@]}"; do echo on > "$gpu/power/control"; done
+      # The video can switch a few seconds after the USB hub.
+      for _ in 1 2 3 4 5; do
+        sleep 2
+        for output in /sys/class/drm/card[0-9]-{DP,HDMI-A}-*/status; do echo detect > "$output"; done
+      done
+    '';
+  };
+
   # The Xbox controller dongle; without it, mt76x2u claims the dongle as a Wi-Fi card.
   hardware.xone.enable = true;
 
