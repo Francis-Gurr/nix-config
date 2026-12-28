@@ -125,7 +125,8 @@
   systemd = {
     # sops-nix would otherwise create ~/.ssh as root when placing the SSH key.
     tmpfiles.rules = [ "d /home/francis/.ssh 0700 francis users -" ];
-    # A switch restarts changed user units, and restarting uwsm's ends the session; drop once nixpkgs' uwsm module does this.
+    # A switch restarts changed user units, and restarting uwsm's ends the session.
+    # From 26.11 nixpkgs covers bindpid@ and wm@ (NixOS/nixpkgs#532275); wm-env@ stays, as stopping it stops wm@ too.
     user.services =
       lib.genAttrs
         [
