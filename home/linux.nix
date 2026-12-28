@@ -235,6 +235,8 @@ in
         misc = {
           disable_hyprland_logo = true;
           force_default_wallpaper = 0;
+          # Fullscreen only: VRR can make VA panels flicker on the desktop.
+          vrr = 2;
         };
       };
       monitor = [
