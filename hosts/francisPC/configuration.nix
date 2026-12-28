@@ -72,14 +72,26 @@ in
     }
   ];
 
-  # With no display attached the GPU runtime-suspends and misses the monitor's hotplug, so switching the KVM back shows no signal.
-  # Upstream treats this as by design and suggests waking the GPU from userspace (drm/amd#6275, #6180):
-  # https://gitlab.freedesktop.org/drm/amd/-/work_items/6275
-  # https://gitlab.freedesktop.org/drm/amd/-/work_items/6180
-  # The KVM's USB hub reappears as it switches back, so wake the GPU then and re-probe its outputs.
-  services.udev.extraRules = ''
-    ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="05e3", ATTR{idProduct}=="0610", TAG+="systemd", ENV{SYSTEMD_WANTS}+="kvm-wake-gpu.service"
-  '';
+  services = {
+    # With no display attached the GPU runtime-suspends and misses the monitor's hotplug, so switching the KVM back shows no signal.
+    # Upstream treats this as by design and suggests waking the GPU from userspace (drm/amd#6275, #6180):
+    # https://gitlab.freedesktop.org/drm/amd/-/work_items/6275
+    # https://gitlab.freedesktop.org/drm/amd/-/work_items/6180
+    # The KVM's USB hub reappears as it switches back, so wake the GPU then and re-probe its outputs.
+    udev.extraRules = ''
+      ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="05e3", ATTR{idProduct}=="0610", TAG+="systemd", ENV{SYSTEMD_WANTS}+="kvm-wake-gpu.service"
+    '';
+
+    # A tap sleeps rather than shuts down; the case's reset button covers a hung system.
+    logind.settings.Login = {
+      HandlePowerKey = "suspend";
+      HandlePowerKeyLongPress = "poweroff";
+    };
+
+    # Bluetooth's tray applet starts from XDG autostart, which UWSM runs.
+    blueman.enable = true;
+  };
+
   systemd.services.kvm-wake-gpu = {
     description = "Wake the GPU to detect the monitor after a KVM switch";
     serviceConfig.Type = "oneshot";
@@ -100,8 +112,6 @@ in
 
   # The MT7922 card's Bluetooth; the VM has no adapter, so this stays per host.
   hardware.bluetooth.enable = true;
-  # Its tray applet starts from XDG autostart, which UWSM runs.
-  services.blueman.enable = true;
 
   # Windows keeps the hardware clock in local time.
   time.hardwareClockInLocalTime = true;
